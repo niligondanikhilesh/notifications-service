@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      containers:
+      - name: api
+        image: niknilig/notification-api
+        ports:
+        - containerPort: 5000
+
+        env:
+        - name: REDIS_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: notification-config
+              key: REDIS_HOST
+        - name: APP_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: notification-config
+              key: APP_ENV
+        - name: SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: notification-secret
+              key: SECRET_KEY
